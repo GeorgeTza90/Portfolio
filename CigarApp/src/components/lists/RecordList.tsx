@@ -1,8 +1,13 @@
-import { Text, StyleSheet } from "react-native";
+import { Text, StyleSheet, FlatList } from "react-native";
 import { useAppColors } from "@/constants/app-colors";
 import type { SmokingRecord } from "@/storage/smoking-records";
 import EmptyRecordsCard from "@/components/empty-states/EmptyRecordsCard";
 import RecordCard from "@/components/cards/RecordCard";
+import { LogBox } from "react-native";
+
+LogBox.ignoreLogs([
+  "VirtualizedLists should never be nested inside plain ScrollViews",
+]);
 
 type RecordListProps = {
   records: SmokingRecord[];
@@ -23,9 +28,15 @@ export default function RecordList({ records, onDelete }: RecordListProps) {
       {records.length === 0 ? (
         <EmptyRecordsCard />
       ) : (
-        records.map((record) => (
-          <RecordCard key={record.id} record={record} onPress={onDelete} />
-        ))
+        <FlatList
+          nestedScrollEnabled
+          style={styles.flatlist}
+          data={records}
+          keyExtractor={(record) => record.id}
+          renderItem={({ item }) => (
+            <RecordCard key={item.id} record={item} onPress={onDelete} />
+          )}
+        />
       )}
     </>
   );
@@ -35,5 +46,8 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     marginBottom: 16,
+  },
+  flatlist: {
+    height: 500,
   },
 });
